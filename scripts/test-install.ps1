@@ -49,12 +49,14 @@ try {
     Assert ($command -eq '~/.claude/bin/claude-sysbar.exe') "command $command"
 
     # Compare bytes: PowerShell could re-encode the separator.
-    $check = 'import subprocess,sys; o=subprocess.run(sys.argv[1:],stdout=subprocess.PIPE,stdin=subprocess.DEVNULL).stdout; print(o); sys.exit(0 if o.startswith(b"CPU ") and o.count("\u2502".encode())==2 else 1)'
+    $check = 'import os,subprocess,sys; o=subprocess.run(sys.argv[1:]+[os.environ["SYSBAR_COMMAND"]],stdout=subprocess.PIPE,stdin=subprocess.DEVNULL).stdout; print(o); sys.exit(0 if o.startswith(b"CPU ") and o.count("\u2502".encode())==2 else 1)'
+    # Through the environment: PowerShell 7 expands ~ in arguments it passes on.
+    $env:SYSBAR_COMMAND = $command
     $script = Join-Path $tmp 'check.py'
     Set-Content $script $check
     $bash = Join-Path $env:ProgramFiles 'Git\bin\bash.exe'
     foreach ($shell in @(@($bash, '-c'), @('powershell.exe', '-NoProfile', '-Command'), @('pwsh.exe', '-NoProfile', '-Command'))) {
-        python $script @shell $command
+        python $script @shell
         Assert ($LASTEXITCODE -eq 0) "command through $($shell[0])"
     }
 
