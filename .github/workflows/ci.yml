@@ -1,0 +1,48 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_call:
+permissions:
+  contents: read
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+      - run: go vet ./...
+      - run: go test ./...
+      - name: Run twice
+        run: |
+          go build -o bin/ .
+          bin/claude-sysbar
+          sleep 2
+          bin/claude-sysbar | tee out.txt
+          if grep -q -- '--' out.txt; then echo "a metric is missing"; exit 1; fi
+      - name: Install script
+        if: runner.os != 'Windows'
+        run: scripts/test-install.sh
+      - name: Install script (PowerShell 7)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: scripts/test-install.ps1
+      - name: Install script (Windows PowerShell 5.1)
+        if: runner.os == 'Windows'
+        shell: powershell
+        run: scripts/test-install.ps1
+      - name: Scripts and formula
+        if: runner.os == 'Linux'
+        run: |
+          shellcheck install.sh scripts/*.sh packaging/homebrew/*.sh
+          scripts/test-formula.sh

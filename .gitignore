@@ -1,4 +1,6 @@
 /dist/
+/bin/
 /claude-sysbar
 /claude-sysbar.exe
+/out.txt
 .DS_Store
