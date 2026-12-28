@@ -98,3 +98,12 @@ func TestCPUPercentUnwritable(t *testing.T) {
 	}
 	expect(t, filepath.Join(file, "sub", "cpu.json"), 0, CPUTimes{1000, 800}, 0, false)
 }
+
+// macOS serves cached counters for up to a second when they are read often.
+func TestCPUPercentUnchangedCountersRepeatLastValue(t *testing.T) {
+	p := statePath(t)
+	expect(t, p, 0, CPUTimes{1000, 800}, 0, false)
+	expect(t, p, 5*time.Second, CPUTimes{1100, 875}, 25, true)
+	expect(t, p, 6500*time.Millisecond, CPUTimes{1100, 875}, 25, true)
+	expect(t, p, 10*time.Second, CPUTimes{1200, 925}, 50, true)
+}

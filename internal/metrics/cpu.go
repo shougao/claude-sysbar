@@ -45,8 +45,10 @@ func CPUPercent(statePath string, now time.Time, cur CPUTimes) (float64, bool) {
 	next := cpuState{Time: now, Total: cur.Total, Idle: cur.Idle}
 	if prev, ok := loadState(statePath); ok {
 		elapsed := now.Sub(prev.Time)
-		if elapsed >= 0 && elapsed < minInterval {
-			// Another session or event sampled just now; too short to measure.
+		tooSoon := elapsed < minInterval
+		// macOS serves cached counters for a while when they are read often.
+		cached := elapsed <= maxInterval && cur.Total == prev.Total
+		if elapsed >= 0 && (tooSoon || cached) {
 			if prev.Percent == nil {
 				return 0, false
 			}
