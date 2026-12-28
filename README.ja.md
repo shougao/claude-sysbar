@@ -106,6 +106,12 @@ go test ./...
 CGO_ENABLED=0 go build -o claude-sysbar .
 ```
 
+## サポート
+
+claude-sysbar がお役に立ちましたら、コーヒー 1 杯分のご支援をいただけると励みになります。
+
+[![Ko-fi](https://img.shields.io/badge/Ko--fi-FF5E5B?logo=kofi&logoColor=white)](https://ko-fi.com/yamada219)
+
 ## ライセンス
 
 [MIT](LICENSE)
