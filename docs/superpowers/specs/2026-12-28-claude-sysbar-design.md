@@ -1,6 +1,6 @@
 # claude-sysbar 设计文档
 
-日期：2026-12-28　状态：待确认　仓库：https://github.com/shougao/claude-sysbar
+日期：2026-12-28　状态：已确认　首个版本：v0.0.1　仓库：https://github.com/shougao/claude-sysbar
 
 标注「建议」的是设计者的提议，其余为已讨论确定的内容。
 
@@ -45,6 +45,7 @@ CPU 4% │ MEM 21.6/48G 45% │ DISK 288/460G 63%
 使用 `gopsutil` v4，`CGO_ENABLED=0`。
 
 - **CPU**：读取累计时间，与状态文件中的上次计数相减：`1 − 空闲增量 ÷ 总增量`。Linux 的 iowait 计为空闲（建议）。
+  总计数自行求和，不用库的 `Total()`：Linux 的 guest 已含在 user 中，Windows 的 irq 已含在 system 中，避免重复计算。
 - **内存**：使用 `gopsutil` 的 Used 和 Total。macOS 上与「活动监视器」有偏差，已说明，第一版接受。
 - **硬盘**：用户主目录所在卷，已用 = 总量 − 可用量。
 - 容量按 1024 进制，标为 `G`。
@@ -67,7 +68,7 @@ CPU 4% │ MEM 21.6/48G 45% │ DISK 288/460G 63%
 ```json
 "statusLine": {
   "type": "command",
-  "command": "<程序绝对路径>",
+  "command": "<程序路径>",
   "refreshInterval": 5
 }
 ```
@@ -79,7 +80,10 @@ CPU 4% │ MEM 21.6/48G 45% │ DISK 288/460G 63%
 - 其他字段及其顺序保持不变。备份名为 `settings.json.claude-sysbar-<时间>.bak`。
 - `uninstall` 只在 `statusLine` 属于 claude-sysbar 时移除它，不自动还原备份。
 - 判断归属：命令的程序文件名为 `claude-sysbar` 或 `claude-sysbar.exe`。
-- 路径含空格时加引号；Windows 路径使用正斜杠。
+- macOS/Linux 写绝对路径，含特殊字符时加单引号。
+- Windows 上 Claude Code 可能用 Git Bash 或 PowerShell 执行命令，带引号的路径在 PowerShell 中不会运行。
+  因此程序在用户主目录下时写成不带引号的 `~/.claude/bin/claude-sysbar.exe`；在其他位置时写正斜杠绝对路径；
+  若仍含空格或特殊字符，则报错并提示换位置。
 - Homebrew：路径在 `<前缀>/Cellar/` 下时，写入 `<前缀>/bin/claude-sysbar`，避免升级后失效。
 
 ## 分发
@@ -91,6 +95,7 @@ darwin、linux、windows 各 amd64 和 arm64。Windows 用 zip，其余用 tar.g
 ### 安装脚本
 `install.sh`（macOS/Ubuntu）和 `install.ps1`（Windows）：识别系统和架构，下载最新版，核对 SHA-256，
 放到 `~/.claude/bin/`，再运行 `install`。校验失败即停止，不留下程序。重新运行即升级。
+用户已有其他状态栏时：保留程序，不改配置，打印可直接执行的 `install --force` 命令，以非 0 退出。
 
 ### Homebrew
 - 用户：`brew install shougao/tap/claude-sysbar`，再运行 `claude-sysbar install`。
@@ -117,13 +122,13 @@ README.md  LICENSE（MIT）
 ## 测试
 
 - 单元测试：CPU 差值及各种边界、格式和颜色阈值、配置的全部安装/卸载情况。
-- CI 在 macOS、Ubuntu、Windows 上运行测试，并实际运行程序两次，检查输出和退出码。
+- CI 在 macOS、Ubuntu、Windows 上运行测试，并实际运行程序两次，检查输出和退出码。Windows 上分别用 Git Bash 和 PowerShell 执行写入的命令。
 - 安装脚本在三个系统上测试，包括校验失败的情况。
 
 ## README 须说明
 
 未签名程序的系统提示及处理方法；WSL 显示的是虚拟机数据；macOS 内存数值的偏差；第一次刷新 CPU 显示 `--`；
-权限确认时状态栏会暂时隐藏；源码编译方法。
+权限确认时状态栏会暂时隐藏；未信任的目录中状态栏为空白；受管设置可能禁用状态栏；源码编译方法。
 
 ## 发布前仓库所有者要做的
 
