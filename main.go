@@ -1,5 +1,5 @@
-// Command claude-sysbar prints CPU, memory and disk usage for the Claude Code
-// status line.
+// Command claude-sysbar prints system usage and the remaining Claude limits for
+// the Claude Code status line.
 package main
 
 import (
@@ -10,10 +10,12 @@ import (
 	"path/filepath"
 	"runtime"
 	"slices"
+	"strconv"
 	"time"
 
 	"github.com/shougao/claude-sysbar/internal/metrics"
 	"github.com/shougao/claude-sysbar/internal/render"
+	"github.com/shougao/claude-sysbar/internal/session"
 	"github.com/shougao/claude-sysbar/internal/setup"
 )
 
@@ -39,15 +41,17 @@ const (
 )
 
 func main() {
-	os.Exit(run(os.Args[1:], os.Stdout, os.Stderr))
+	os.Exit(run(os.Args[1:], os.Stdin, os.Stdout, os.Stderr))
 }
 
-func run(args []string, stdout, stderr io.Writer) int {
+func run(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	switch {
 	case len(args) == 0, slices.Equal(args, []string{"show"}):
 		// Claude Code blanks the status line on failure, so always succeed.
-		s := metrics.Collect(statePath(), time.Now())
-		fmt.Fprintln(stdout, render.Line(s, os.Getenv("NO_COLOR") == ""))
+		input := readSession(stdin)
+		now := time.Now()
+		s := metrics.Collect(statePath(), now)
+		fmt.Fprintln(stdout, render.Line(s, session.Parse(input, now), now, lineWidth(), os.Getenv("NO_COLOR") == ""))
 		return 0
 	case slices.Equal(args, []string{"install"}):
 		return install(false, stdout, stderr)
@@ -64,6 +68,37 @@ func run(args []string, stdout, stderr io.Writer) int {
 	}
 	fmt.Fprint(stderr, usage)
 	return exitUsage
+}
+
+// readSession returns the session JSON that Claude Code writes to stdin. It
+// gives up when run by hand, where stdin is a terminal or never closes.
+func readSession(stdin io.Reader) []byte {
+	if f, ok := stdin.(*os.File); ok {
+		if info, err := f.Stat(); err != nil || info.Mode()&os.ModeCharDevice != 0 {
+			return nil
+		}
+	}
+	done := make(chan []byte, 1)
+	go func() {
+		b, _ := io.ReadAll(stdin)
+		done <- b
+	}()
+	select {
+	case b := <-done:
+		return b
+	case <-time.After(500 * time.Millisecond):
+		return nil
+	}
+}
+
+// lineWidth returns the room for the status line, or 0 if it is unknown.
+// Claude Code sets COLUMNS and uses four of the columns itself.
+func lineWidth() int {
+	columns, err := strconv.Atoi(os.Getenv("COLUMNS"))
+	if err != nil || columns <= 0 {
+		return 0
+	}
+	return max(columns-4, 1)
 }
 
 func install(force bool, stdout, stderr io.Writer) int {

@@ -4,14 +4,16 @@
 
 [![CI](https://github.com/shougao/claude-sysbar/actions/workflows/ci.yml/badge.svg)](https://github.com/shougao/claude-sysbar/actions/workflows/ci.yml) [![Release](https://img.shields.io/github/v/release/shougao/claude-sysbar)](https://github.com/shougao/claude-sysbar/releases) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-Uso de CPU, memoria y disco en la línea de estado de Claude Code, en macOS, Linux y Windows.
+Uso de CPU, memoria y disco y límites restantes de Claude en la línea de estado de Claude Code, en macOS, Linux y Windows.
 
-![Línea de estado de Claude Code con el uso de CPU, memoria y disco](docs/assets/status-line.svg)
+![Línea de estado de Claude Code con el uso de CPU, memoria y disco y los límites restantes de Claude](docs/assets/status-line.svg)
 
 ## Características
 
 - Se actualiza cada 5 segundos.
-- Colorea cada porcentaje: verde por debajo del 70 %, amarillo desde el 70 % y rojo desde el 90 %.
+- Muestra cuánto queda del límite de 5 horas, del límite de 7 días y del contexto, con el tiempo hasta que se restablece cada límite.
+- Ocupa siempre una sola línea: lo que no cabe en el ancho de la terminal se omite.
+- Colorea cada porcentaje de verde, amarillo o rojo. El uso pasa a amarillo desde el 70 % y a rojo desde el 90 %; lo restante pasa a amarillo con el 30 % o menos y a rojo con el 10 % o menos.
 - Un único programa pequeño, sin dependencias que instalar ni procesos en segundo plano.
 - Funciona en local: no accede a la red ni consume tokens.
 - Nunca reemplaza una línea de estado existente sin que se lo pidas.
@@ -47,11 +49,11 @@ También puedes descargar un archivo comprimido desde [Releases](https://github.
 
 ## Uso
 
-La línea de estado aparece en la parte inferior de Claude Code. Para ver la misma salida en una terminal (en Windows, el programa se llama `claude-sysbar.exe`):
+La línea de estado aparece en la parte inferior de Claude Code. Para ver la parte del sistema en una terminal (en Windows, el programa se llama `claude-sysbar.exe`):
 
 ```console
 $ ~/.claude/bin/claude-sysbar
-CPU 16% │ MEM 27.3/48G 57% │ DISK 289/460G 63%
+cpu 16% · mem 27/48g 57% · disk 289/460g 63%
 ```
 
 Si ya tienes otra línea de estado, el instalador no la modifica. Para reemplazarla, ejecuta:
@@ -105,6 +107,8 @@ brew uninstall claude-sysbar
 ## Solución de problemas
 
 - **La CPU muestra `--`:** el uso es la diferencia entre dos lecturas, así que la primera actualización aún no tiene valor. Aparece en la siguiente.
+- **No aparece `5h` o `7d`:** Claude Code solo ofrece estos datos en los planes Pro, Max y Ultra, después de la primera respuesta de la sesión. Un límite que tu plan no tiene no se muestra. En una terminal estrecha también se omite lo que no cabe.
+- **Los límites parecen desactualizados:** los datos provienen de la sesión actual, así que el uso en otras ventanas puede no reflejarse hasta la siguiente respuesta.
 - **La línea de estado está vacía:** Claude Code solo la muestra en carpetas en las que confías. La configuración administrada por tu organización también puede desactivarla.
 - **Desaparece por un momento:** Claude Code la oculta durante las solicitudes de permiso y en el menú de ayuda.
 - **El sistema muestra una advertencia de seguridad:** el programa no tiene firma de código. En macOS, usa el comando de instalación en lugar de descargarlo con el navegador. Cada versión incluye un `checksums.txt`.

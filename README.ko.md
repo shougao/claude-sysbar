@@ -4,14 +4,16 @@
 
 [![CI](https://github.com/shougao/claude-sysbar/actions/workflows/ci.yml/badge.svg)](https://github.com/shougao/claude-sysbar/actions/workflows/ci.yml) [![Release](https://img.shields.io/github/v/release/shougao/claude-sysbar)](https://github.com/shougao/claude-sysbar/releases) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-Claude Code 상태 표시줄에 CPU, 메모리, 디스크 사용량을 표시합니다. macOS, Linux, Windows를 지원합니다.
+Claude Code 상태 표시줄에 CPU, 메모리, 디스크 사용량과 Claude의 남은 한도를 표시합니다. macOS, Linux, Windows를 지원합니다.
 
-![CPU, 메모리, 디스크 사용량을 표시하는 Claude Code 상태 표시줄](docs/assets/status-line.svg)
+![CPU, 메모리, 디스크 사용량과 Claude의 남은 한도를 표시하는 Claude Code 상태 표시줄](docs/assets/status-line.svg)
 
 ## 기능
 
 - 5초마다 새로 고칩니다.
-- 사용률에 따라 색이 바뀝니다. 70% 미만은 녹색, 70% 이상은 노란색, 90% 이상은 빨간색입니다.
+- 5시간 한도, 7일 한도, 컨텍스트의 남은 양과 각 한도가 초기화되기까지 남은 시간을 표시합니다.
+- 항상 한 줄로 표시하며, 터미널 너비에 맞지 않는 항목은 생략합니다.
+- 백분율을 녹색, 노란색, 빨간색으로 표시합니다. 사용률은 70% 이상이면 노란색, 90% 이상이면 빨간색이고, 남은 양은 30% 이하이면 노란색, 10% 이하이면 빨간색입니다.
 - 작은 프로그램 하나로 동작하며, 별도의 런타임이나 백그라운드 프로세스가 필요 없습니다.
 - 로컬에서만 실행되며, 네트워크에 접속하거나 토큰을 사용하지 않습니다.
 - 기존 상태 표시줄을 임의로 바꾸지 않습니다.
@@ -47,11 +49,11 @@ claude-sysbar install
 
 ## 사용법
 
-상태 표시줄은 Claude Code 아래쪽에 나타납니다. 터미널에서도 같은 출력을 확인할 수 있습니다(Windows에서는 프로그램 이름이 `claude-sysbar.exe`입니다).
+상태 표시줄은 Claude Code 아래쪽에 나타납니다. 시스템 정보 부분은 터미널에서도 확인할 수 있습니다(Windows에서는 프로그램 이름이 `claude-sysbar.exe`입니다).
 
 ```console
 $ ~/.claude/bin/claude-sysbar
-CPU 16% │ MEM 27.3/48G 57% │ DISK 289/460G 63%
+cpu 16% · mem 27/48g 57% · disk 289/460g 63%
 ```
 
 다른 상태 표시줄이 이미 있으면 설치 프로그램은 이를 변경하지 않습니다. 교체하려면 다음을 실행합니다.
@@ -105,6 +107,8 @@ brew uninstall claude-sysbar
 ## 문제 해결
 
 - **CPU가 `--`로 표시됨:** 사용률은 두 측정값의 차이로 계산하므로 첫 번째 새로 고침에는 값이 없습니다. 다음 새로 고침부터 표시됩니다.
+- **`5h` 또는 `7d`가 보이지 않음:** Claude Code는 Pro, Max, Ultra 요금제에서 세션의 첫 응답을 받은 뒤에만 이 정보를 제공합니다. 요금제에 없는 한도는 표시하지 않습니다. 터미널이 좁을 때도 맞지 않는 항목을 생략합니다.
+- **한도가 최신이 아닌 것처럼 보임:** 현재 세션의 정보를 표시하므로, 다른 창에서 사용한 양은 다음 응답 전까지 반영되지 않을 수 있습니다.
 - **상태 표시줄이 비어 있음:** Claude Code는 신뢰하는 폴더에서만 상태 표시줄을 표시합니다. 조직에서 관리하는 설정 때문에 비활성화되었을 수도 있습니다.
 - **잠시 사라짐:** 권한 확인 창이나 도움말 메뉴가 열려 있는 동안에는 Claude Code가 상태 표시줄을 숨깁니다.
 - **보안 경고가 표시됨:** 이 프로그램에는 코드 서명이 없습니다. macOS에서는 브라우저로 다운로드하지 말고 설치 명령을 사용하십시오. 모든 릴리스에는 `checksums.txt`가 포함됩니다.

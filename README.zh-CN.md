@@ -4,14 +4,16 @@
 
 [![CI](https://github.com/shougao/claude-sysbar/actions/workflows/ci.yml/badge.svg)](https://github.com/shougao/claude-sysbar/actions/workflows/ci.yml) [![Release](https://img.shields.io/github/v/release/shougao/claude-sysbar)](https://github.com/shougao/claude-sysbar/releases) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-在 Claude Code 状态栏显示 CPU、内存和硬盘使用量，支持 macOS、Linux 和 Windows。
+在 Claude Code 状态栏显示 CPU、内存、硬盘使用量和 Claude 剩余额度，支持 macOS、Linux 和 Windows。
 
-![显示 CPU、内存和硬盘使用量的 Claude Code 状态栏](docs/assets/status-line.svg)
+![显示 CPU、内存、硬盘使用量和 Claude 剩余额度的 Claude Code 状态栏](docs/assets/status-line.svg)
 
 ## 功能
 
 - 每 5 秒刷新一次。
-- 百分比按高低变色：低于 70% 为绿色，70% 起为黄色，90% 起为红色。
+- 显示 5 小时额度、7 天额度和上下文的剩余量，以及额度的重置倒计时。
+- 始终只占一行，终端宽度不够时，放不下的项目不显示。
+- 百分比按高低显示绿、黄、红三色：使用量 70% 起为黄色，90% 起为红色；剩余量 30% 及以下为黄色，10% 及以下为红色。
 - 只有一个小程序，不需要安装运行环境，也不常驻后台。
 - 完全在本地运行，不联网，不消耗 token。
 - 不会擅自替换你已有的状态栏。
@@ -47,11 +49,11 @@ claude-sysbar install
 
 ## 使用
 
-状态栏显示在 Claude Code 底部。也可以在终端里查看同样的输出（Windows 上的程序名是 `claude-sysbar.exe`）：
+状态栏显示在 Claude Code 底部。也可以在终端里查看其中的系统部分（Windows 上的程序名是 `claude-sysbar.exe`）：
 
 ```console
 $ ~/.claude/bin/claude-sysbar
-CPU 16% │ MEM 27.3/48G 57% │ DISK 289/460G 63%
+cpu 16% · mem 27/48g 57% · disk 289/460g 63%
 ```
 
 如果你已经配置了其他状态栏，安装程序不会改动它。需要替换时运行：
@@ -105,6 +107,8 @@ brew uninstall claude-sysbar
 ## 常见问题
 
 - **CPU 显示 `--`：** 使用率由前后两次读数相减得出，所以第一次刷新没有数值，下一次就会显示。
+- **没有显示 `5h` 或 `7d`：** 只有 Pro、Max 和 Ultra 套餐在会话中收到第一次回复后，Claude Code 才会提供这些数据。套餐没有的限制不会显示。终端较窄时，放不下的项目也会省略。
+- **额度看起来不是最新的：** 数据来自当前会话，其他窗口的用量可能要等当前会话下一次回复后才会反映出来。
 - **状态栏是空白的：** Claude Code 只在你信任的目录中显示状态栏。组织统一管理的设置也可能禁用它。
 - **状态栏短暂消失：** 出现权限确认或帮助菜单时，Claude Code 会隐藏它。
 - **系统弹出安全警告：** 程序没有代码签名。在 macOS 上请使用安装命令，不要用浏览器下载。每个版本都附有 `checksums.txt`。

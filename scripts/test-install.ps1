@@ -36,7 +36,7 @@ function Get-Command-Line($h) {
 # Runs the command as Claude Code may; returns the shells that did not print the line.
 function Test-Shells($command) {
     # Compare bytes: PowerShell could re-encode the separator.
-    $check = 'import os,subprocess,sys; o=subprocess.run(sys.argv[1:]+[os.environ["SYSBAR_COMMAND"]],stdout=subprocess.PIPE,stdin=subprocess.DEVNULL).stdout; print(o); sys.exit(0 if o.startswith(b"CPU ") and o.count("\u2502".encode())==2 else 1)'
+    $check = 'import os,subprocess,sys; o=subprocess.run(sys.argv[1:]+[os.environ["SYSBAR_COMMAND"]],stdout=subprocess.PIPE,stdin=subprocess.DEVNULL).stdout; print(o); sys.exit(0 if o.startswith(b"cpu ") and o.count(" \u00b7 ".encode())==2 else 1)'
     $script = Join-Path $tmp 'check.py'
     Set-Content $script $check
     # Through the environment: PowerShell 7 expands ~ in arguments it passes on.

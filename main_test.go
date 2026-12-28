@@ -2,17 +2,29 @@ package main
 
 import (
 	"bytes"
+	"io"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/tidwall/gjson"
 )
 
 func call(args ...string) (int, string, string) {
+	return callWith(strings.NewReader(""), args...)
+}
+
+// Test runners may set COLUMNS.
+func TestMain(m *testing.M) {
+	os.Unsetenv("COLUMNS")
+	os.Exit(m.Run())
+}
+
+func callWith(stdin io.Reader, args ...string) (int, string, string) {
 	var out, errOut bytes.Buffer
-	code := run(args, &out, &errOut)
+	code := run(args, stdin, &out, &errOut)
 	return code, out.String(), errOut.String()
 }
 
@@ -20,13 +32,13 @@ func TestRender(t *testing.T) {
 	t.Setenv("CLAUDE_SYSBAR_CACHE_DIR", t.TempDir())
 	t.Setenv("NO_COLOR", "1")
 	code, out, _ := call()
-	if code != 0 || !strings.HasPrefix(out, "CPU --") || strings.Count(out, "│") != 2 || strings.Count(out, "\n") != 1 {
+	if code != 0 || !strings.HasPrefix(out, "cpu --") || strings.Count(out, " · ") != 2 || strings.Count(out, "\n") != 1 {
 		t.Errorf("code %d, out %q", code, out)
 	}
 	if strings.Contains(out, "\x1b") {
 		t.Error("NO_COLOR ignored")
 	}
-	if code, shown, _ := call("show"); code != 0 || strings.Count(shown, "│") != 2 {
+	if code, shown, _ := call("show"); code != 0 || strings.Count(shown, " · ") != 2 {
 		t.Errorf("show: code %d, out %q", code, shown)
 	}
 	t.Setenv("NO_COLOR", "")
@@ -42,8 +54,56 @@ func TestRenderWithUnwritableCache(t *testing.T) {
 	}
 	t.Setenv("CLAUDE_SYSBAR_CACHE_DIR", file)
 	code, out, _ := call()
-	if code != 0 || !strings.Contains(out, "CPU --") || strings.Contains(out, "MEM --") || strings.Contains(out, "DISK --") {
+	if code != 0 || !strings.Contains(out, "cpu --") || strings.Contains(out, "mem --") || strings.Contains(out, "disk --") {
 		t.Errorf("code %d, out %q", code, out)
+	}
+}
+
+func TestRenderSession(t *testing.T) {
+	t.Setenv("CLAUDE_SYSBAR_CACHE_DIR", t.TempDir())
+	t.Setenv("NO_COLOR", "1")
+	code, out, _ := callWith(strings.NewReader(`{"context_window":{"used_percentage":8}}`), "show")
+	if code != 0 || !strings.HasSuffix(out, " · ctx 92% left\n") || !strings.HasPrefix(out, "cpu ") {
+		t.Errorf("code %d, out %q", code, out)
+	}
+	if code, out, _ := callWith(strings.NewReader("broken")); code != 0 || strings.Count(out, " · ") != 2 {
+		t.Errorf("broken input: code %d, out %q", code, out)
+	}
+}
+
+func TestRenderFitsTerminal(t *testing.T) {
+	t.Setenv("CLAUDE_SYSBAR_CACHE_DIR", t.TempDir())
+	t.Setenv("NO_COLOR", "1")
+	for columns, want := range map[string]string{"10": "cpu --\n", "9": "\n"} {
+		t.Setenv("COLUMNS", columns)
+		if _, out, _ := call(); out != want {
+			t.Errorf("COLUMNS=%s: got %q, want %q", columns, out, want)
+		}
+	}
+	for _, columns := range []string{"", "0", "-3", "wide"} {
+		t.Setenv("COLUMNS", columns)
+		if _, out, _ := call(); strings.Count(out, " · ") != 2 {
+			t.Errorf("COLUMNS=%q: got %q", columns, out)
+		}
+	}
+}
+
+func TestRenderDoesNotWaitForOpenStdin(t *testing.T) {
+	t.Setenv("CLAUDE_SYSBAR_CACHE_DIR", t.TempDir())
+	r, w := io.Pipe()
+	defer w.Close()
+	done := make(chan string, 1)
+	go func() {
+		_, out, _ := callWith(r)
+		done <- out
+	}()
+	select {
+	case out := <-done:
+		if !strings.HasPrefix(out, "cpu ") {
+			t.Errorf("out %q", out)
+		}
+	case <-time.After(10 * time.Second):
+		t.Fatal("still waiting for stdin")
 	}
 }
 

@@ -4,14 +4,16 @@
 
 [![CI](https://github.com/shougao/claude-sysbar/actions/workflows/ci.yml/badge.svg)](https://github.com/shougao/claude-sysbar/actions/workflows/ci.yml) [![Release](https://img.shields.io/github/v/release/shougao/claude-sysbar)](https://github.com/shougao/claude-sysbar/releases) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-Claude Code のステータスラインに CPU・メモリ・ディスクの使用量を表示します。macOS、Linux、Windows に対応しています。
+Claude Code のステータスラインに CPU・メモリ・ディスクの使用量と Claude の残り利用枠を表示します。macOS、Linux、Windows に対応しています。
 
-![CPU・メモリ・ディスクの使用量を表示する Claude Code のステータスライン](docs/assets/status-line.svg)
+![CPU・メモリ・ディスクの使用量と Claude の残り利用枠を表示する Claude Code のステータスライン](docs/assets/status-line.svg)
 
 ## 特徴
 
 - 5 秒ごとに更新します。
-- 使用率に応じて色が変わります。70% 未満は緑、70% 以上は黄、90% 以上は赤です。
+- 5 時間制限、7 日間制限、コンテキストの残量と、各制限がリセットされるまでの時間を表示します。
+- 常に 1 行に収まります。ターミナルの幅に入りきらない項目は表示しません。
+- パーセント値を緑・黄・赤で色分けします。使用率は 70% 以上で黄、90% 以上で赤、残量は 30% 以下で黄、10% 以下で赤になります。
 - 小さなプログラム 1 つだけで動作し、ランタイムのインストールも常駐プロセスも不要です。
 - ローカルで動作し、ネットワーク通信もトークンの消費もありません。
 - 既存のステータスラインを無断で置き換えることはありません。
@@ -47,11 +49,11 @@ claude-sysbar install
 
 ## 使い方
 
-ステータスラインは Claude Code の下部に表示されます。同じ出力をターミナルで確認することもできます（Windows でのプログラム名は `claude-sysbar.exe` です）。
+ステータスラインは Claude Code の下部に表示されます。システム情報の部分はターミナルでも確認できます（Windows でのプログラム名は `claude-sysbar.exe` です）。
 
 ```console
 $ ~/.claude/bin/claude-sysbar
-CPU 16% │ MEM 27.3/48G 57% │ DISK 289/460G 63%
+cpu 16% · mem 27/48g 57% · disk 289/460g 63%
 ```
 
 別のステータスラインがすでに設定されている場合、インストーラーは変更しません。置き換えるには次を実行します。
@@ -105,6 +107,8 @@ brew uninstall claude-sysbar
 ## トラブルシューティング
 
 - **CPU が `--` と表示される：** 使用率は 2 回の計測値の差から求めるため、最初の更新では値がありません。次の更新で表示されます。
+- **`5h` や `7d` が表示されない:** Claude Code がこの情報を提供するのは、Pro、Max、Ultra プランで、セッション内の最初の応答を受け取った後だけです。プランにない制限は表示しません。ターミナルの幅が狭い場合も、入りきらない項目は省略します。
+- **残量が最新でないように見える:** 表示しているのは現在のセッションの情報です。ほかのウィンドウでの使用量は、次の応答まで反映されないことがあります。
 - **ステータスラインが空白になる：** Claude Code は信頼済みのフォルダーでのみ表示します。組織が管理する設定で無効になっている場合もあります。
 - **一時的に消える：** 権限の確認中やヘルプメニューの表示中は、Claude Code が非表示にします。
 - **セキュリティ警告が表示される：** このプログラムはコード署名されていません。macOS では、ブラウザーでダウンロードせずにインストールコマンドを使用してください。各リリースには `checksums.txt` が含まれています。

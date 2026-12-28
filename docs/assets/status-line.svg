@@ -1,9 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="720" height="132" viewBox="0 0 720 132" role="img" aria-label="Claude Code status line showing CPU 16%, memory 27.3 of 48G, disk 432 of 460G">
-  <rect width="720" height="132" rx="10" fill="#1b1d23"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="132" viewBox="0 0 1000 132" role="img" aria-label="Claude Code status line showing cpu 16%, memory 27 of 48g, disk 432 of 460g, 76% of the 5-hour limit, 59% of the 7-day limit and 92% of the context left">
+  <rect width="1000" height="132" rx="10" fill="#1b1d23"/>
   <circle cx="22" cy="20" r="6" fill="#ff5f57"/><circle cx="42" cy="20" r="6" fill="#febc2e"/><circle cx="62" cy="20" r="6" fill="#28c840"/>
-  <rect x="16" y="44" width="688" height="42" rx="6" fill="none" stroke="#565b66"/>
+  <rect x="16" y="44" width="968" height="42" rx="6" fill="none" stroke="#565b66"/>
   <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" fill="#c9ced8" xml:space="preserve">
     <text x="30" y="70">&gt; <tspan fill="#7d8391">_</tspan></text>
-    <text x="30" y="112">CPU <tspan fill="#5fd38d">16%</tspan> │ MEM 27.3/48G <tspan fill="#5fd38d">57%</tspan> │ DISK 432/460G <tspan fill="#ff6b6b">94%</tspan></text>
+    <text x="30" y="112">cpu <tspan fill="#5fd38d">16%</tspan> · mem 27/48g <tspan fill="#5fd38d">57%</tspan> · disk 432/460g <tspan fill="#ff6b6b">94%</tspan> · 5h <tspan fill="#5fd38d">76%</tspan> left (2h13m) · 7d <tspan fill="#5fd38d">59%</tspan> left (3d4h) · ctx <tspan fill="#5fd38d">92%</tspan> left</text>
   </g>
 </svg>

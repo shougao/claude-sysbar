@@ -4,14 +4,16 @@ English | [简体中文](README.zh-CN.md) | [日本語](README.ja.md) | [한국�
 
 [![CI](https://github.com/shougao/claude-sysbar/actions/workflows/ci.yml/badge.svg)](https://github.com/shougao/claude-sysbar/actions/workflows/ci.yml) [![Release](https://img.shields.io/github/v/release/shougao/claude-sysbar)](https://github.com/shougao/claude-sysbar/releases) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-CPU, memory and disk usage in the Claude Code status line, on macOS, Linux and Windows.
+CPU, memory, disk and remaining Claude limits in the Claude Code status line, on macOS, Linux and Windows.
 
-![Claude Code status line showing CPU, memory and disk usage](docs/assets/status-line.svg)
+![Claude Code status line showing CPU, memory, disk and remaining Claude limits](docs/assets/status-line.svg)
 
 ## Features
 
 - Refreshes every 5 seconds.
-- Colors each percentage: green below 70%, yellow from 70%, red from 90%.
+- Shows what is left of your 5-hour limit, 7-day limit and context, with the time until each limit resets.
+- Stays on one line: items that do not fit the terminal width are left out.
+- Colors each percentage green, yellow or red. Usage turns yellow at 70% and red at 90%; what is left turns yellow at 30% and red at 10%.
 - One small program with no runtime to install and no background process.
 - Runs locally: no network access and no tokens used.
 - Never replaces an existing status line unless you ask it to.
@@ -47,11 +49,11 @@ You can also download an archive from [Releases](https://github.com/shougao/clau
 
 ## Usage
 
-The status line appears at the bottom of Claude Code. To see the same output in a terminal (on Windows, the program is `claude-sysbar.exe`):
+The status line appears at the bottom of Claude Code. To see the system part in a terminal (on Windows, the program is `claude-sysbar.exe`):
 
 ```console
 $ ~/.claude/bin/claude-sysbar
-CPU 16% │ MEM 27.3/48G 57% │ DISK 289/460G 63%
+cpu 16% · mem 27/48g 57% · disk 289/460g 63%
 ```
 
 If you already have a different status line, the installer leaves it alone. To replace it, run:
@@ -105,6 +107,8 @@ brew uninstall claude-sysbar
 ## Troubleshooting
 
 - **CPU shows `--`:** usage is the difference between two readings, so the first refresh has no value. It appears on the next one.
+- **`5h` or `7d` is missing:** Claude Code provides these only on Pro, Max and Ultra plans, after the first reply in a session. A limit your plan does not have is not shown. In a narrow terminal, items are also left out to fit.
+- **The limits look out of date:** they come from the session you are in, so usage in other windows may not show until its next reply.
 - **The status line is blank:** Claude Code shows it only in folders you trust. Settings managed by your organization can also disable it.
 - **It disappears for a moment:** Claude Code hides it during permission prompts and in the help menu.
 - **Your system shows a security warning:** the program is not code-signed. On macOS, use the install command instead of a browser download. Every release includes `checksums.txt`.

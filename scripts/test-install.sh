@@ -28,7 +28,7 @@ install_to "$home" || { cat "$tmp/log"; fail "fresh install"; }
 [ "$("$bin" --version)" = "claude-sysbar 1.0.0" ] || fail "version"
 command=$(sed -n 's/^ *"command": "\(.*\)",$/\1/p' "$home/.claude/settings.json")
 line=$(HOME="$home" bash -c "$command") || true
-[[ $line == "CPU "* ]] || fail "configured command does not run: $command"
+[[ $line == "cpu "* ]] || fail "configured command does not run: $command"
 
 publish 1.0.1
 install_to "$home" || { cat "$tmp/log"; fail "upgrade"; }

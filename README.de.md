@@ -4,14 +4,16 @@
 
 [![CI](https://github.com/shougao/claude-sysbar/actions/workflows/ci.yml/badge.svg)](https://github.com/shougao/claude-sysbar/actions/workflows/ci.yml) [![Release](https://img.shields.io/github/v/release/shougao/claude-sysbar)](https://github.com/shougao/claude-sysbar/releases) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-CPU-, Speicher- und Festplattenauslastung in der Statuszeile von Claude Code, unter macOS, Linux und Windows.
+CPU-, Speicher- und Festplattenauslastung sowie verbleibende Claude-Limits in der Statuszeile von Claude Code, unter macOS, Linux und Windows.
 
-![Statuszeile von Claude Code mit CPU-, Speicher- und Festplattenauslastung](docs/assets/status-line.svg)
+![Statuszeile von Claude Code mit CPU-, Speicher- und Festplattenauslastung sowie verbleibenden Claude-Limits](docs/assets/status-line.svg)
 
 ## Funktionen
 
 - Aktualisiert sich alle 5 Sekunden.
-- Färbt jeden Prozentwert ein: grün unter 70 %, gelb ab 70 %, rot ab 90 %.
+- Zeigt, wie viel vom 5-Stunden-Limit, vom 7-Tage-Limit und vom Kontext übrig ist und wann die Limits zurückgesetzt werden.
+- Bleibt einzeilig: Was nicht in die Breite des Terminals passt, wird weggelassen.
+- Färbt jeden Prozentwert grün, gelb oder rot ein: Die Auslastung wird ab 70 % gelb und ab 90 % rot, der verbleibende Anteil ab 30 % gelb und ab 10 % rot.
 - Ein einziges kleines Programm, ohne zusätzliche Laufzeitumgebung und ohne Hintergrundprozess.
 - Läuft lokal: kein Netzwerkzugriff, kein Token-Verbrauch.
 - Ersetzt eine vorhandene Statuszeile nur, wenn Sie es ausdrücklich verlangen.
@@ -47,11 +49,11 @@ Alternativ können Sie ein Archiv unter [Releases](https://github.com/shougao/cl
 
 ## Verwendung
 
-Die Statuszeile erscheint am unteren Rand von Claude Code. Dieselbe Ausgabe erhalten Sie auch im Terminal (unter Windows heißt das Programm `claude-sysbar.exe`):
+Die Statuszeile erscheint am unteren Rand von Claude Code. Die Systemwerte können Sie auch im Terminal anzeigen (unter Windows heißt das Programm `claude-sysbar.exe`):
 
 ```console
 $ ~/.claude/bin/claude-sysbar
-CPU 16% │ MEM 27.3/48G 57% │ DISK 289/460G 63%
+cpu 16% · mem 27/48g 57% · disk 289/460g 63%
 ```
 
 Wenn Sie bereits eine andere Statuszeile verwenden, lässt das Installationsprogramm sie unverändert. So ersetzen Sie sie:
@@ -105,6 +107,8 @@ brew uninstall claude-sysbar
 ## Fehlerbehebung
 
 - **CPU zeigt `--`:** Die Auslastung ergibt sich aus der Differenz zweier Messwerte. Bei der ersten Aktualisierung gibt es daher noch keinen Wert; er erscheint bei der nächsten.
+- **`5h` oder `7d` fehlt:** Claude Code liefert diese Werte nur bei Pro-, Max- und Ultra-Abos und erst nach der ersten Antwort in einer Sitzung. Limits, die Ihr Abo nicht hat, werden nicht angezeigt. In einem schmalen Terminal entfällt außerdem, was nicht hineinpasst.
+- **Die Limits wirken veraltet:** Die Werte stammen aus der aktuellen Sitzung. Der Verbrauch in anderen Fenstern erscheint daher unter Umständen erst nach der nächsten Antwort.
 - **Die Statuszeile ist leer:** Claude Code zeigt sie nur in Ordnern an, denen Sie vertrauen. Auch von Ihrer Organisation verwaltete Einstellungen können sie deaktivieren.
 - **Sie verschwindet kurzzeitig:** Claude Code blendet sie bei Berechtigungsabfragen und im Hilfemenü aus.
 - **Ihr System zeigt eine Sicherheitswarnung:** Das Programm ist nicht signiert. Verwenden Sie unter macOS den Installationsbefehl statt eines Browser-Downloads. Jede Version enthält eine `checksums.txt`.
