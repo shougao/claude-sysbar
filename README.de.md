@@ -34,6 +34,15 @@ irm https://raw.githubusercontent.com/shougao/claude-sysbar/main/install.ps1 | i
 
 Das Skript überprüft die SHA-256-Prüfsumme des Downloads, installiert das Programm in `~/.claude/bin` und trägt es in die Einstellungen von Claude Code ein. Führen Sie es zum Aktualisieren einfach erneut aus.
 
+**Homebrew (macOS und Linux)**
+
+```bash
+brew install shougao/tap/claude-sysbar
+claude-sysbar install
+```
+
+Der zweite Befehl trägt das Programm in die Einstellungen von Claude Code ein. Zum Aktualisieren führen Sie `brew upgrade claude-sysbar` aus. Verwenden Sie bei einer Installation mit Homebrew `claude-sysbar` anstelle von `~/.claude/bin/claude-sysbar` in den Befehlen auf dieser Seite.
+
 Alternativ können Sie ein Archiv unter [Releases](https://github.com/shougao/claude-sysbar/releases) herunterladen.
 
 ## Verwendung
@@ -84,6 +93,13 @@ rm ~/.claude/bin/claude-sysbar
 ```powershell
 ~/.claude/bin/claude-sysbar.exe uninstall
 Remove-Item ~/.claude/bin/claude-sysbar.exe
+```
+
+**Homebrew (macOS und Linux)**
+
+```bash
+claude-sysbar uninstall
+brew uninstall claude-sysbar
 ```
 
 ## Fehlerbehebung

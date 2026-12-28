@@ -34,6 +34,15 @@ irm https://raw.githubusercontent.com/shougao/claude-sysbar/main/install.ps1 | i
 
 脚本会核对下载文件的 SHA-256 校验值，把程序安装到 `~/.claude/bin`，并写入 Claude Code 设置。升级时重新运行即可。
 
+**Homebrew（macOS 和 Linux）**
+
+```bash
+brew install shougao/tap/claude-sysbar
+claude-sysbar install
+```
+
+第二条命令会把程序写入 Claude Code 设置。升级时运行 `brew upgrade claude-sysbar`。通过 Homebrew 安装时，请把本页中的 `~/.claude/bin/claude-sysbar` 换成 `claude-sysbar`。
+
 也可以从 [Releases](https://github.com/shougao/claude-sysbar/releases) 下载压缩包。
 
 ## 使用
@@ -84,6 +93,13 @@ rm ~/.claude/bin/claude-sysbar
 ```powershell
 ~/.claude/bin/claude-sysbar.exe uninstall
 Remove-Item ~/.claude/bin/claude-sysbar.exe
+```
+
+**Homebrew（macOS 和 Linux）**
+
+```bash
+claude-sysbar uninstall
+brew uninstall claude-sysbar
 ```
 
 ## 常见问题

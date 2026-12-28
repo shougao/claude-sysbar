@@ -34,6 +34,15 @@ irm https://raw.githubusercontent.com/shougao/claude-sysbar/main/install.ps1 | i
 
 스크립트는 다운로드한 파일의 SHA-256 체크섬을 확인하고, 프로그램을 `~/.claude/bin`에 설치한 다음 Claude Code 설정에 추가합니다. 업그레이드하려면 다시 실행하면 됩니다.
 
+**Homebrew(macOS 및 Linux)**
+
+```bash
+brew install shougao/tap/claude-sysbar
+claude-sysbar install
+```
+
+두 번째 명령은 프로그램을 Claude Code 설정에 추가합니다. 업그레이드하려면 `brew upgrade claude-sysbar`를 실행합니다. Homebrew로 설치한 경우 이 문서의 `~/.claude/bin/claude-sysbar` 대신 `claude-sysbar`를 사용합니다.
+
 [Releases](https://github.com/shougao/claude-sysbar/releases)에서 압축 파일을 직접 다운로드할 수도 있습니다.
 
 ## 사용법
@@ -84,6 +93,13 @@ rm ~/.claude/bin/claude-sysbar
 ```powershell
 ~/.claude/bin/claude-sysbar.exe uninstall
 Remove-Item ~/.claude/bin/claude-sysbar.exe
+```
+
+**Homebrew(macOS 및 Linux)**
+
+```bash
+claude-sysbar uninstall
+brew uninstall claude-sysbar
 ```
 
 ## 문제 해결
