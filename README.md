@@ -1,74 +1,111 @@
 # claude-sysbar
 
-在 [Claude Code](https://code.claude.com) 底部状态栏显示 CPU、内存和硬盘使用量，每 5 秒刷新一次。
-支持 macOS、Ubuntu 和 Windows（x64 / arm64），不需要安装其他运行环境。
+English | [简体中文](README.zh-CN.md) | [日本語](README.ja.md) | [한국어](README.ko.md) | [Deutsch](README.de.md) | [Português](README.pt-BR.md) | [Español](README.es.md)
 
-*Shows CPU, memory and disk usage in the Claude Code status line on macOS, Ubuntu and Windows.*
+[![CI](https://github.com/shougao/claude-sysbar/actions/workflows/ci.yml/badge.svg)](https://github.com/shougao/claude-sysbar/actions/workflows/ci.yml) [![Release](https://img.shields.io/github/v/release/shougao/claude-sysbar)](https://github.com/shougao/claude-sysbar/releases) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-```
-CPU 4% │ MEM 21.6/48G 45% │ DISK 288/460G 63%
-```
+CPU, memory and disk usage in the Claude Code status line, on macOS, Linux and Windows.
 
-低于 70% 为绿色，70–89% 为黄色，90% 以上为红色。
+![Claude Code status line showing CPU, memory and disk usage](docs/assets/status-line.svg)
 
-## 安装
+## Features
 
-**macOS / Ubuntu**
+- Refreshes every 5 seconds.
+- Colors each percentage: green below 70%, yellow from 70%, red from 90%.
+- One small program with no runtime to install and no background process.
+- Runs locally: no network access and no tokens used.
+- Never replaces an existing status line unless you ask it to.
+
+## Install
+
+Prebuilt for macOS, Linux (tested on Ubuntu) and Windows, on x64 and arm64.
+
+**macOS and Linux**
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/shougao/claude-sysbar/main/install.sh | bash
 ```
 
-**Windows（PowerShell）**
+**Windows (PowerShell)**
 
 ```powershell
 irm https://raw.githubusercontent.com/shougao/claude-sysbar/main/install.ps1 | iex
 ```
 
-**Homebrew**
+The script verifies the download's SHA-256 checksum, installs the program in `~/.claude/bin` and adds it to your Claude Code settings. To upgrade, run it again.
 
-```bash
-brew install shougao/tap/claude-sysbar
-claude-sysbar install
+You can also download an archive from [Releases](https://github.com/shougao/claude-sysbar/releases).
+
+## Usage
+
+The status line appears at the bottom of Claude Code. To see the same output in a terminal (on Windows, the program is `claude-sysbar.exe`):
+
+```console
+$ ~/.claude/bin/claude-sysbar
+CPU 16% │ MEM 27.3/48G 57% │ DISK 289/460G 63%
 ```
 
-安装时会先备份 `settings.json`。如果你已经配置了其他状态栏，不会被覆盖，终端会显示替换用的命令。
-
-## 升级
-
-重新运行安装命令；Homebrew 用户运行 `brew upgrade claude-sysbar`。
-
-## 卸载
+If you already have a different status line, the installer leaves it alone. To replace it, run:
 
 ```bash
-~/.claude/bin/claude-sysbar uninstall   # Windows：~/.claude/bin/claude-sysbar.exe uninstall
+~/.claude/bin/claude-sysbar install --force
 ```
 
-然后删除该程序文件。Homebrew 用户先运行 `claude-sysbar uninstall`，再运行 `brew uninstall claude-sysbar`。
-
-## 常见问题
-
-- **CPU 显示 `--`**：CPU 使用率要对比两次采样，第一次刷新或间隔超过 30 秒时没有数据，下次刷新就会显示。
-- **状态栏空白**：当前目录需要先在 Claude Code 中设为信任。公司统一管理的设置也可能禁用状态栏。
-- **状态栏暂时消失**：出现权限确认或帮助菜单时，Claude Code 会隐藏状态栏。
-- **系统安全提示**：程序没有代码签名。Windows SmartScreen 或杀毒软件可能报警；在 macOS 上用浏览器下载的文件可能被拦截，
-  建议改用上面的安装命令。每个版本都附有 `checksums.txt`，也可以自己从源码编译。
-- **macOS 内存与“活动监视器”不一致**：两者统计口径不同，这里是总内存减去空闲和非活跃内存。
-- **WSL**：显示的是 WSL 虚拟机的数据，不是 Windows 主机的。
-- **硬盘**：显示用户主目录所在的磁盘。
-- **不要颜色**：设置环境变量 `NO_COLOR=1`。
-
-程序不常驻后台、不联网，也不消耗 token。
-
-## 从源码编译
-
-需要 `go.mod` 中指定的 Go 版本。
+To check the installed version:
 
 ```bash
-CGO_ENABLED=0 go build -o claude-sysbar .
+~/.claude/bin/claude-sysbar --version
+```
+
+## Configuration
+
+| Option | Default | Meaning |
+|---|---|---|
+| `statusLine.refreshInterval` in `settings.json` | `5` | Seconds between refreshes |
+| `NO_COLOR` environment variable | not set | Set to `1` to turn colors off |
+| `CLAUDE_CONFIG_DIR` environment variable | `~/.claude` | Folder that contains `settings.json` |
+
+## What it changes
+
+- Adds `statusLine` to `~/.claude/settings.json`, after saving a backup beside it.
+- Stores the last CPU reading in a `claude-sysbar` folder in your user cache directory.
+
+## Uninstall
+
+**macOS and Linux**
+
+```bash
+~/.claude/bin/claude-sysbar uninstall
+rm ~/.claude/bin/claude-sysbar
+```
+
+**Windows (PowerShell)**
+
+```powershell
+~/.claude/bin/claude-sysbar.exe uninstall
+Remove-Item ~/.claude/bin/claude-sysbar.exe
+```
+
+## Troubleshooting
+
+- **CPU shows `--`:** usage is the difference between two readings, so the first refresh has no value. It appears on the next one.
+- **The status line is blank:** Claude Code shows it only in folders you trust. Settings managed by your organization can also disable it.
+- **It disappears for a moment:** Claude Code hides it during permission prompts and in the help menu.
+- **Your system shows a security warning:** the program is not code-signed. On macOS, use the install command instead of a browser download. Every release includes `checksums.txt`.
+- **Memory differs from Activity Monitor on macOS:** this tool counts everything except free and inactive memory.
+- **WSL:** the numbers describe the WSL virtual machine, not Windows.
+
+## Contributing
+
+Issues and pull requests are welcome. You need the Go version listed in `go.mod`.
+
+```bash
+git clone https://github.com/shougao/claude-sysbar.git
+cd claude-sysbar
 go test ./...
+CGO_ENABLED=0 go build -o claude-sysbar .
 ```
 
-## 许可证
+## License
 
 [MIT](LICENSE)

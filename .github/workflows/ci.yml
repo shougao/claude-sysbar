@@ -46,3 +46,4 @@ jobs:
         run: |
           shellcheck install.sh scripts/*.sh packaging/homebrew/*.sh
           scripts/test-formula.sh
+          python3 scripts/check_readme.py .

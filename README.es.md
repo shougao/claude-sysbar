@@ -1,0 +1,111 @@
+# claude-sysbar
+
+[English](README.md) | [简体中文](README.zh-CN.md) | [日本語](README.ja.md) | [한국어](README.ko.md) | [Deutsch](README.de.md) | [Português](README.pt-BR.md) | Español
+
+[![CI](https://github.com/shougao/claude-sysbar/actions/workflows/ci.yml/badge.svg)](https://github.com/shougao/claude-sysbar/actions/workflows/ci.yml) [![Release](https://img.shields.io/github/v/release/shougao/claude-sysbar)](https://github.com/shougao/claude-sysbar/releases) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
+Uso de CPU, memoria y disco en la línea de estado de Claude Code, en macOS, Linux y Windows.
+
+![Línea de estado de Claude Code con el uso de CPU, memoria y disco](docs/assets/status-line.svg)
+
+## Características
+
+- Se actualiza cada 5 segundos.
+- Colorea cada porcentaje: verde por debajo del 70 %, amarillo desde el 70 % y rojo desde el 90 %.
+- Un único programa pequeño, sin dependencias que instalar ni procesos en segundo plano.
+- Funciona en local: no accede a la red ni consume tokens.
+- Nunca reemplaza una línea de estado existente sin que se lo pidas.
+
+## Instalación
+
+Hay versiones compiladas para macOS, Linux (probado en Ubuntu) y Windows, en x64 y arm64.
+
+**macOS y Linux**
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/shougao/claude-sysbar/main/install.sh | bash
+```
+
+**Windows (PowerShell)**
+
+```powershell
+irm https://raw.githubusercontent.com/shougao/claude-sysbar/main/install.ps1 | iex
+```
+
+El script verifica la suma SHA-256 de la descarga, instala el programa en `~/.claude/bin` y lo añade a la configuración de Claude Code. Para actualizar, vuelve a ejecutarlo.
+
+También puedes descargar un archivo comprimido desde [Releases](https://github.com/shougao/claude-sysbar/releases).
+
+## Uso
+
+La línea de estado aparece en la parte inferior de Claude Code. Para ver la misma salida en una terminal (en Windows, el programa se llama `claude-sysbar.exe`):
+
+```console
+$ ~/.claude/bin/claude-sysbar
+CPU 16% │ MEM 27.3/48G 57% │ DISK 289/460G 63%
+```
+
+Si ya tienes otra línea de estado, el instalador no la modifica. Para reemplazarla, ejecuta:
+
+```bash
+~/.claude/bin/claude-sysbar install --force
+```
+
+Para comprobar la versión instalada:
+
+```bash
+~/.claude/bin/claude-sysbar --version
+```
+
+## Configuración
+
+| Opción | Valor predeterminado | Significado |
+|---|---|---|
+| `statusLine.refreshInterval` en `settings.json` | `5` | Segundos entre actualizaciones |
+| Variable de entorno `NO_COLOR` | sin definir | Asígnale `1` para desactivar los colores |
+| Variable de entorno `CLAUDE_CONFIG_DIR` | `~/.claude` | Carpeta que contiene `settings.json` |
+
+## Qué modifica
+
+- Añade `statusLine` a `~/.claude/settings.json`, después de guardar una copia de seguridad en la misma carpeta.
+- Guarda la última lectura de CPU en una carpeta `claude-sysbar` dentro del directorio de caché del usuario.
+
+## Desinstalación
+
+**macOS y Linux**
+
+```bash
+~/.claude/bin/claude-sysbar uninstall
+rm ~/.claude/bin/claude-sysbar
+```
+
+**Windows (PowerShell)**
+
+```powershell
+~/.claude/bin/claude-sysbar.exe uninstall
+Remove-Item ~/.claude/bin/claude-sysbar.exe
+```
+
+## Solución de problemas
+
+- **La CPU muestra `--`:** el uso es la diferencia entre dos lecturas, así que la primera actualización aún no tiene valor. Aparece en la siguiente.
+- **La línea de estado está vacía:** Claude Code solo la muestra en carpetas en las que confías. La configuración administrada por tu organización también puede desactivarla.
+- **Desaparece por un momento:** Claude Code la oculta durante las solicitudes de permiso y en el menú de ayuda.
+- **El sistema muestra una advertencia de seguridad:** el programa no tiene firma de código. En macOS, usa el comando de instalación en lugar de descargarlo con el navegador. Cada versión incluye un `checksums.txt`.
+- **La memoria no coincide con el Monitor de Actividad de macOS:** esta herramienta cuenta todo salvo la memoria libre y la inactiva.
+- **WSL:** los valores corresponden a la máquina virtual de WSL, no a Windows.
+
+## Contribuir
+
+Se agradecen los issues y pull requests. Necesitas la versión de Go indicada en `go.mod`.
+
+```bash
+git clone https://github.com/shougao/claude-sysbar.git
+cd claude-sysbar
+go test ./...
+CGO_ENABLED=0 go build -o claude-sysbar .
+```
+
+## Licencia
+
+[MIT](LICENSE)
