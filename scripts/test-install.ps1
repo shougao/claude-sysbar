@@ -3,6 +3,7 @@
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot
 $tmp = Join-Path ([IO.Path]::GetTempPath()) "sysbar test $([guid]::NewGuid().ToString('N'))"
+$plain = Join-Path ([IO.Path]::GetTempPath()) "sysbar-$([guid]::NewGuid().ToString('N'))"
 $assets = Join-Path $tmp 'assets'
 New-Item -ItemType Directory -Force $assets | Out-Null
 $asset = "claude-sysbar_windows_$(go env GOARCH).zip"
@@ -23,11 +24,28 @@ function Publish($version) {
     Set-Content (Join-Path $assets 'checksums.txt') "$hash  $asset"
 }
 function Use-Home($name) {
-    $h = Join-Path $tmp $name
+    $h = if ([IO.Path]::IsPathRooted($name)) { $name } else { Join-Path $tmp $name }
     New-Item -ItemType Directory -Force $h | Out-Null
     $env:USERPROFILE = $h
     $env:HOME = $h
     $h
+}
+function Get-Command-Line($h) {
+    (Get-Content -Raw (Join-Path $h '.claude\settings.json') | ConvertFrom-Json).statusLine.command
+}
+# Runs the command as Claude Code may; returns the shells that did not print the line.
+function Test-Shells($command) {
+    # Compare bytes: PowerShell could re-encode the separator.
+    $check = 'import os,subprocess,sys; o=subprocess.run(sys.argv[1:]+[os.environ["SYSBAR_COMMAND"]],stdout=subprocess.PIPE,stdin=subprocess.DEVNULL).stdout; print(o); sys.exit(0 if o.startswith(b"CPU ") and o.count("\u2502".encode())==2 else 1)'
+    $script = Join-Path $tmp 'check.py'
+    Set-Content $script $check
+    # Through the environment: PowerShell 7 expands ~ in arguments it passes on.
+    $env:SYSBAR_COMMAND = $command
+    $bash = Join-Path $env:ProgramFiles 'Git\bin\bash.exe'
+    foreach ($shell in @(@($bash, '-c'), @('powershell.exe', '-NoProfile', '-Command'), @('pwsh.exe', '-NoProfile', '-Command'))) {
+        python $script @shell | Out-Host
+        if ($LASTEXITCODE -ne 0) { "$($shell[0]): $command" }
+    }
 }
 function Install { Get-Content -Raw (Join-Path $root 'install.ps1') | Invoke-Expression }
 function Install-Error { try { Install | Out-Null; '' } catch { "$_" } }
@@ -45,20 +63,15 @@ try {
     Install
     $bin = Join-Path $h '.claude\bin\claude-sysbar.exe'
     Assert ((& $bin --version) -eq 'claude-sysbar 1.0.0') 'fresh install'
-    $command = (Get-Content -Raw (Join-Path $h '.claude\settings.json') | ConvertFrom-Json).statusLine.command
-    Assert ($command -eq '~/.claude/bin/claude-sysbar.exe') "command $command"
+    Assert ((Get-Command-Line $h) -eq '~/.claude/bin/claude-sysbar.exe show') "command $(Get-Command-Line $h)"
+    $failed = @(Test-Shells (Get-Command-Line $h))
 
-    # Compare bytes: PowerShell could re-encode the separator.
-    $check = 'import os,subprocess,sys; o=subprocess.run(sys.argv[1:]+[os.environ["SYSBAR_COMMAND"]],stdout=subprocess.PIPE,stdin=subprocess.DEVNULL).stdout; print(o); sys.exit(0 if o.startswith(b"CPU ") and o.count("\u2502".encode())==2 else 1)'
-    # Through the environment: PowerShell 7 expands ~ in arguments it passes on.
-    $env:SYSBAR_COMMAND = $command
-    $script = Join-Path $tmp 'check.py'
-    Set-Content $script $check
-    $bash = Join-Path $env:ProgramFiles 'Git\bin\bash.exe'
-    foreach ($shell in @(@($bash, '-c'), @('powershell.exe', '-NoProfile', '-Command'), @('pwsh.exe', '-NoProfile', '-Command'))) {
-        python $script @shell
-        Assert ($LASTEXITCODE -eq 0) "command through $($shell[0])"
-    }
+    # A profile path without spaces is written in full.
+    $h = Use-Home $plain
+    Install
+    Assert ((Get-Command-Line $h) -eq "$($h -replace '\\', '/')/.claude/bin/claude-sysbar.exe") "command $(Get-Command-Line $h)"
+    $failed += @(Test-Shells (Get-Command-Line $h))
+    Assert ($failed.Count -eq 0) "commands not run: $($failed -join '; ')"
 
     Publish '1.0.1'
     $h = Use-Home 'First Last'
@@ -83,7 +96,7 @@ try {
 finally {
     if ($server) { Stop-Process -Id $server.Id -ErrorAction SilentlyContinue }
     foreach ($k in $saved.Keys) { Set-Item "env:$k" $saved[$k] -ErrorAction SilentlyContinue }
-    Remove-Item -Recurse -Force $tmp -ErrorAction SilentlyContinue
+    Remove-Item -Recurse -Force $tmp, $plain -ErrorAction SilentlyContinue
 }
 # GitHub ends the step with $LASTEXITCODE, still 3 from the conflict case.
 exit 0

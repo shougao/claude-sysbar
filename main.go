@@ -23,7 +23,7 @@ var version = "dev"
 var executable = os.Executable
 
 const usage = `Usage:
-  claude-sysbar                    print the status line
+  claude-sysbar [show]             print the status line
   claude-sysbar install [--force]  add it to the Claude Code settings
   claude-sysbar uninstall          remove it from the Claude Code settings
   claude-sysbar --version          print the version
@@ -44,7 +44,7 @@ func main() {
 
 func run(args []string, stdout, stderr io.Writer) int {
 	switch {
-	case len(args) == 0:
+	case len(args) == 0, slices.Equal(args, []string{"show"}):
 		// Claude Code blanks the status line on failure, so always succeed.
 		s := metrics.Collect(statePath(), time.Now())
 		fmt.Fprintln(stdout, render.Line(s, os.Getenv("NO_COLOR") == ""))
@@ -82,7 +82,7 @@ func install(force bool, stdout, stderr io.Writer) int {
 	r, err := setup.Install(path, command, force, time.Now())
 	var conflict *setup.ConflictError
 	if errors.As(err, &conflict) {
-		fmt.Fprintf(stderr, "claude-sysbar: %v\nNothing was changed. To replace it, run:\n  %s install --force\n", err, command)
+		fmt.Fprintf(stderr, "claude-sysbar: %v\nNothing was changed. To replace it, run:\n  %s install --force\n", err, setup.Program(command))
 		return exitConflict
 	}
 	if err != nil {

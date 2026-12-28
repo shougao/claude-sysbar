@@ -26,6 +26,9 @@ func TestRender(t *testing.T) {
 	if strings.Contains(out, "\x1b") {
 		t.Error("NO_COLOR ignored")
 	}
+	if code, shown, _ := call("show"); code != 0 || strings.Count(shown, "│") != 2 {
+		t.Errorf("show: code %d, out %q", code, shown)
+	}
 	t.Setenv("NO_COLOR", "")
 	if _, out, _ := call(); !strings.Contains(out, "\x1b[") {
 		t.Errorf("no color in %q", out)

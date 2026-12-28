@@ -82,7 +82,7 @@ CPU 4% │ MEM 21.6/48G 45% │ DISK 288/460G 63%
 - 判断归属：命令的程序文件名为 `claude-sysbar` 或 `claude-sysbar.exe`。
 - macOS/Linux 写绝对路径，含特殊字符时加单引号。
 - Windows 上 Claude Code 可能用 Git Bash 或 PowerShell 执行命令，带引号的路径在 PowerShell 中不会运行。
-  因此写不带引号的正斜杠绝对路径；路径含空格或特殊字符且在用户主目录下时，改写成 `~/.claude/bin/claude-sysbar.exe`；
+  因此写不带引号的正斜杠绝对路径；路径含空格或特殊字符且在用户主目录下时，改写成 `~/.claude/bin/claude-sysbar.exe show`（带参数是为了避免 Git Bash 提前展开 `~` 后按空格拆开）；
   仍不可用则报错并提示换位置。优先绝对路径，是因为 Git Bash 的 `~` 取自 `HOME`，可能与用户主目录不同。
 - Homebrew：路径在 `<前缀>/Cellar/` 下时，写入 `<前缀>/bin/claude-sysbar`，避免升级后失效。
 
