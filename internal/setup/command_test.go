@@ -10,6 +10,8 @@ func TestCommandFor(t *testing.T) {
 		{"darwin", "/opt/homebrew/Cellar/claude-sysbar/0.0.1/bin/claude-sysbar", "/Users/a", "/opt/homebrew/bin/claude-sysbar"},
 		{"windows", `C:\Users\First Last\.claude\bin\claude-sysbar.exe`, `C:\Users\First Last`, "~/.claude/bin/claude-sysbar.exe"},
 		{"windows", `c:\users\First Last\.claude\bin\claude-sysbar.exe`, `C:\Users\First Last`, "~/.claude/bin/claude-sysbar.exe"},
+		// Absolute when possible: Git Bash expands ~ from HOME, which may differ from USERPROFILE.
+		{"windows", `C:\Users\a\.claude\bin\claude-sysbar.exe`, `C:\Users\a`, "C:/Users/a/.claude/bin/claude-sysbar.exe"},
 		{"windows", `D:\tools\claude-sysbar.exe`, `C:\Users\a`, "D:/tools/claude-sysbar.exe"},
 	}
 	for _, c := range cases {

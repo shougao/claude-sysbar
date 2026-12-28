@@ -185,3 +185,19 @@ func TestUninstallLeavesOthers(t *testing.T) {
 		t.Errorf("missing: %+v %v", r, err)
 	}
 }
+
+func TestBackupsInTheSameSecondAreKept(t *testing.T) {
+	in := `{"statusLine":{"type":"command","command":"mine.sh"}}`
+	p := write(t, in)
+	first, err := Install(p, cmd, true, now)
+	if err != nil {
+		t.Fatal(err)
+	}
+	second, err := Uninstall(p, now)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if first.Backup == second.Backup || read(t, first.Backup) != in {
+		t.Errorf("first backup lost: %s, %s", first.Backup, second.Backup)
+	}
+}

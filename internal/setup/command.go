@@ -27,17 +27,21 @@ func CommandFor(goos, exe, home string) (string, error) {
 }
 
 // windowsCommand avoids quotes: Claude Code uses Git Bash or PowerShell, and
-// PowerShell prints a quoted path instead of running it.
+// PowerShell prints a quoted path instead of running it. A profile path that
+// would need quotes is written as ~, which both shells expand. That is only the
+// fallback because Git Bash takes ~ from HOME, which may not be the profile.
 func windowsCommand(exe, home string) (string, error) {
 	path := strings.ReplaceAll(exe, `\`, "/")
+	if safePath.MatchString(path) {
+		return path, nil
+	}
 	home = strings.TrimSuffix(strings.ReplaceAll(home, `\`, "/"), "/") + "/"
 	if len(path) > len(home) && strings.EqualFold(path[:len(home)], home) {
-		path = "~/" + path[len(home):]
+		if short := "~/" + path[len(home):]; safePath.MatchString(short) {
+			return short, nil
+		}
 	}
-	if !safePath.MatchString(path) {
-		return "", fmt.Errorf("the path %s contains characters that Claude Code cannot run on Windows; move the program to %%USERPROFILE%%\\.claude\\bin and try again", exe)
-	}
-	return path, nil
+	return "", fmt.Errorf("the path %s contains characters that Claude Code cannot run on Windows; move the program to %%USERPROFILE%%\\.claude\\bin and try again", exe)
 }
 
 // IsOurs reports whether command runs this program and nothing else.

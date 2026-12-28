@@ -85,8 +85,8 @@ func (s *settings) save(body []byte, now time.Time) (Result, error) {
 	out.Write(s.body[len(bytes.TrimRight(s.body, " \t\r\n")):])
 	var r Result
 	if s.exists {
-		r.Backup = s.path + ".claude-sysbar-" + now.Format("20060102-150405") + ".bak"
-		if err := atomicfile.Write(r.Backup, s.raw, s.perm); err != nil {
+		var err error
+		if r.Backup, err = s.backup(now); err != nil {
 			return Result{}, fmt.Errorf("back up settings: %w", err)
 		}
 	} else if err := os.MkdirAll(filepath.Dir(s.path), 0o700); err != nil {
@@ -97,6 +97,24 @@ func (s *settings) save(body []byte, now time.Time) (Result, error) {
 	}
 	r.Changed = true
 	return r, nil
+}
+
+// backup copies the original file to a new name, never over an earlier backup.
+func (s *settings) backup(now time.Time) (string, error) {
+	base := s.path + ".claude-sysbar-" + now.Format("20060102-150405")
+	path := base + ".bak"
+	for n := 2; ; n++ {
+		f, err := os.OpenFile(path, os.O_WRONLY|os.O_CREATE|os.O_EXCL, s.perm)
+		if errors.Is(err, fs.ErrExist) {
+			path = fmt.Sprintf("%s-%d.bak", base, n)
+			continue
+		}
+		if err != nil {
+			return "", err
+		}
+		_, err = f.Write(s.raw)
+		return path, errors.Join(err, f.Close())
+	}
 }
 
 // Install makes command the status line in the settings file at path. It

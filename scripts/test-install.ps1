@@ -83,3 +83,5 @@ finally {
     foreach ($k in $saved.Keys) { Set-Item "env:$k" $saved[$k] -ErrorAction SilentlyContinue }
     Remove-Item -Recurse -Force $tmp -ErrorAction SilentlyContinue
 }
+# GitHub ends the step with $LASTEXITCODE, still 3 from the conflict case.
+exit 0
