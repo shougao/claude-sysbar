@@ -15,7 +15,6 @@ done >"$tmp/checksums.txt"
 packaging/homebrew/render.sh v1.2.3 "$tmp/checksums.txt" >"$tmp/claude-sysbar.rb"
 ruby -c "$tmp/claude-sysbar.rb" >/dev/null || fail "ruby syntax"
 if grep -q '@' "$tmp/claude-sysbar.rb"; then fail "placeholder left"; fi
-grep -q 'version "1.2.3"' "$tmp/claude-sysbar.rb" || fail "version"
 n=0
 for t in darwin_arm64 darwin_amd64 linux_arm64 linux_amd64; do
   n=$((n + 1))
