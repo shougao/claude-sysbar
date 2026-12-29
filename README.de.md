@@ -11,7 +11,7 @@ CPU-, Speicher- und Festplattenauslastung sowie verbleibende Claude-Limits in de
 ## Funktionen
 
 - Aktualisiert sich alle 5 Sekunden.
-- Zeigt, wie viel vom 5-Stunden-Limit, vom 7-Tage-Limit und vom Kontext übrig ist und wann die Limits zurückgesetzt werden.
+- Zeigt, wie viel vom 5-Stunden-Limit, vom 7-Tage-Limit und vom Kontext übrig ist: `5h`, `7d` und `ctx`. Die anderen Prozentwerte geben die Auslastung an.
 - Bleibt einzeilig: Was nicht in die Breite des Terminals passt, wird weggelassen.
 - Färbt jeden Prozentwert grün, gelb oder rot ein: Die Auslastung wird ab 70 % gelb und ab 90 % rot, der verbleibende Anteil ab 30 % gelb und ab 10 % rot.
 - Ein einziges kleines Programm, ohne zusätzliche Laufzeitumgebung und ohne Hintergrundprozess.

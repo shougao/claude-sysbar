@@ -11,7 +11,7 @@ Uso de CPU, memoria y disco y límites restantes de Claude en la línea de estad
 ## Características
 
 - Se actualiza cada 5 segundos.
-- Muestra cuánto queda del límite de 5 horas, del límite de 7 días y del contexto, con el tiempo hasta que se restablece cada límite.
+- Muestra cuánto queda del límite de 5 horas, del límite de 7 días y del contexto: `5h`, `7d` y `ctx`. Los demás porcentajes indican el uso.
 - Ocupa siempre una sola línea: lo que no cabe en el ancho de la terminal se omite.
 - Colorea cada porcentaje de verde, amarillo o rojo. El uso pasa a amarillo desde el 70 % y a rojo desde el 90 %; lo restante pasa a amarillo con el 30 % o menos y a rojo con el 10 % o menos.
 - Un único programa pequeño, sin dependencias que instalar ni procesos en segundo plano.

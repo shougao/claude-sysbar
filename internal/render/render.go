@@ -6,7 +6,6 @@ import (
 	"math"
 	"strconv"
 	"strings"
-	"time"
 	"unicode/utf8"
 
 	"github.com/shougao/claude-sysbar/internal/metrics"
@@ -21,30 +20,30 @@ const (
 	red    = "31"
 )
 
-// item is a label, a percentage and the text after it.
-type item struct{ before, percent, after, color string }
+// item is a label and a percentage, which is empty if unavailable.
+type item struct{ before, percent, color string }
 
 func (i item) width() int {
-	return utf8.RuneCountInString(i.before + i.percent + i.after)
+	return utf8.RuneCountInString(i.before + i.percent)
 }
 
 func (i item) text(color bool) string {
 	if !color || i.percent == "" {
-		return i.before + i.percent + i.after
+		return i.before + i.percent
 	}
-	return i.before + "\x1b[" + i.color + "m" + i.percent + "\x1b[0m" + i.after
+	return i.before + "\x1b[" + i.color + "m" + i.percent + "\x1b[0m"
 }
 
-// Line formats the usage, coloring the percentages when color is set. Items
+// Line formats the system usage and what is left of the Claude limits, coloring the percentages when color is set. Items
 // that do not fit in width columns are left out; 0 means no limit.
-func Line(s metrics.Snapshot, u session.Usage, now time.Time, width int, color bool) string {
+func Line(s metrics.Snapshot, u session.Usage, width int, color bool) string {
 	items := []item{cpu(s.CPU), usage("mem", s.Mem), usage("disk", s.Disk)}
 	for _, l := range []struct {
 		label string
-		quota *session.Quota
+		left  *int
 	}{{"5h", u.FiveHour}, {"7d", u.SevenDay}, {"ctx", u.Context}} {
-		if l.quota != nil {
-			items = append(items, left(l.label, *l.quota, now))
+		if l.left != nil {
+			items = append(items, left(l.label, *l.left))
 		}
 	}
 
@@ -89,31 +88,14 @@ func used(before string, v float64) item {
 	return item{before: before, percent: strconv.Itoa(n) + "%", color: color}
 }
 
-func left(label string, q session.Quota, now time.Time) item {
+func left(label string, n int) item {
 	color := green
-	if q.Left <= 10 {
+	if n <= 10 {
 		color = red
-	} else if q.Left <= 30 {
+	} else if n <= 30 {
 		color = yellow
 	}
-	after := " left"
-	if !q.ResetsAt.IsZero() {
-		after += " (" + duration(q.ResetsAt.Sub(now)) + ")"
-	}
-	return item{before: label + " ", percent: strconv.Itoa(q.Left) + "%", after: after, color: color}
-}
-
-func duration(d time.Duration) string {
-	m := int(d.Minutes())
-	switch {
-	case m >= 24*60:
-		return fmt.Sprintf("%dd%dh", m/(24*60), m/60%24)
-	case m >= 60:
-		return fmt.Sprintf("%dh%dm", m/60, m%60)
-	case m >= 1:
-		return fmt.Sprintf("%dm", m)
-	}
-	return "<1m"
+	return item{before: label + " ", percent: strconv.Itoa(n) + "%", color: color}
 }
 
 func gib(b uint64) string {

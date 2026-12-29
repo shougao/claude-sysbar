@@ -11,7 +11,7 @@ CPU, memory, disk and remaining Claude limits in the Claude Code status line, on
 ## Features
 
 - Refreshes every 5 seconds.
-- Shows what is left of your 5-hour limit, 7-day limit and context, with the time until each limit resets.
+- Shows what is left of your 5-hour limit, 7-day limit and context: `5h`, `7d` and `ctx`. The other percentages are what is used.
 - Stays on one line: items that do not fit the terminal width are left out.
 - Colors each percentage green, yellow or red. Usage turns yellow at 70% and red at 90%; what is left turns yellow at 30% and red at 10%.
 - One small program with no runtime to install and no background process.

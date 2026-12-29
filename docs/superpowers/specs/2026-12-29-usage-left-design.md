@@ -5,7 +5,7 @@
 ## 效果
 
 ```
-cpu 8% · mem 30/48g 62% · disk 297/460g 64% · 5h 76% left (2h13m) · 7d 59% left (3d4h) · ctx 92% left
+cpu 8% · mem 30/48g 62% · disk 297/460g 64% · 5h 76% · 7d 59% · ctx 92%
 ```
 
 终端里字号统一，程序不能调小，所以改用小写和 `·`。10 及以上的容量取整，10 以下保留一位小数。
@@ -23,13 +23,13 @@ cpu 8% · mem 30/48g 62% · disk 297/460g 64% · 5h 76% left (2h13m) · 7d 59% l
 - 全部放在一行。可用宽度为 `COLUMNS` − 4（Claude Code 提供 `COLUMNS`，官方建议留 4 列）。按 cpu、mem、disk、5h、7d、ctx 的顺序放入，放不下的整项跳过，后面放得下的仍显示。没有有效的 `COLUMNS` 时不限宽。
 - 剩余 = 100 − 已用，限制在 0–100，向下取整，不夸大余量。
 - 剩余高于 30% 绿，30% 及以下黄，10% 及以下红。
-- 括号内是距重置的时间；没有重置时间就省略括号。
+- `5h`、`7d`、`ctx` 后面不写 `left`，也不显示重置倒计时。
 - stdin 是终端时不读；读取最多等 500 ms。JSON 无效时电脑指标照常显示，始终以 0 退出。
 
 ## 步骤
 
 1. `internal/session`：`Parse([]byte, time.Time) Usage`，含测试。
-2. `render`：`Line(metrics.Snapshot, session.Usage, time.Time, width int, color bool) string`，含测试。
+2. `render`：`Line(metrics.Snapshot, session.Usage, width int, color bool) string`，含测试。
 3. `main`：读取 stdin 和 `COLUMNS`，含不关闭的管道测试。
 4. 7 种语言 README 与示例图。
 

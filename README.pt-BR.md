@@ -11,7 +11,7 @@ Uso de CPU, memória e disco e limites restantes do Claude na linha de status do
 ## Recursos
 
 - Atualiza a cada 5 segundos.
-- Mostra quanto resta do limite de 5 horas, do limite de 7 dias e do contexto, com o tempo até cada limite ser renovado.
+- Mostra quanto resta do limite de 5 horas, do limite de 7 dias e do contexto: `5h`, `7d` e `ctx`. As outras porcentagens indicam o uso.
 - Ocupa sempre uma única linha: o que não cabe na largura do terminal é omitido.
 - Colore cada porcentagem de verde, amarelo ou vermelho. O uso fica amarelo a partir de 70% e vermelho a partir de 90%; o restante fica amarelo com 30% ou menos e vermelho com 10% ou menos.
 - Um único programa pequeno, sem dependências para instalar e sem processo em segundo plano.

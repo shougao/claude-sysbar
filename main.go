@@ -51,7 +51,7 @@ func run(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 		input := readSession(stdin)
 		now := time.Now()
 		s := metrics.Collect(statePath(), now)
-		fmt.Fprintln(stdout, render.Line(s, session.Parse(input, now), now, lineWidth(), os.Getenv("NO_COLOR") == ""))
+		fmt.Fprintln(stdout, render.Line(s, session.Parse(input, now), lineWidth(), os.Getenv("NO_COLOR") == ""))
 		return 0
 	case slices.Equal(args, []string{"install"}):
 		return install(false, stdout, stderr)

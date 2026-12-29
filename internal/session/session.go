@@ -9,15 +9,9 @@ import (
 	"github.com/tidwall/gjson"
 )
 
-// Quota is what remains of a limit.
-type Quota struct {
-	Left     int       // percent, rounded down
-	ResetsAt time.Time // zero if unknown
-}
-
-// Usage holds the limits of a session; a nil field does not apply or is not
-// known yet.
-type Usage struct{ FiveHour, SevenDay, Context *Quota }
+// Usage holds the percentage left of each limit, rounded down; a nil field does
+// not apply or is not known yet.
+type Usage struct{ FiveHour, SevenDay, Context *int }
 
 // Parse reads the session JSON, ignoring anything missing or malformed.
 func Parse(data []byte, now time.Time) Usage {
@@ -25,23 +19,20 @@ func Parse(data []byte, now time.Time) Usage {
 		return Usage{}
 	}
 	return Usage{
-		FiveHour: quota(gjson.GetBytes(data, "rate_limits.five_hour"), now),
-		SevenDay: quota(gjson.GetBytes(data, "rate_limits.seven_day"), now),
-		Context:  quota(gjson.GetBytes(data, "context_window"), now),
+		FiveHour: left(gjson.GetBytes(data, "rate_limits.five_hour"), now),
+		SevenDay: left(gjson.GetBytes(data, "rate_limits.seven_day"), now),
+		Context:  left(gjson.GetBytes(data, "context_window"), now),
 	}
 }
 
-func quota(v gjson.Result, now time.Time) *Quota {
+func left(v gjson.Result, now time.Time) *int {
 	used := v.Get("used_percentage")
 	if used.Type != gjson.Number {
 		return nil
 	}
-	q := &Quota{Left: int(math.Floor(100 - min(max(used.Num, 0), 100)))}
-	if resets := v.Get("resets_at"); resets.Type == gjson.Number {
-		q.ResetsAt = time.Unix(resets.Int(), 0)
-		if !q.ResetsAt.After(now) {
-			return nil // the figure is from the previous window
-		}
+	if resets := v.Get("resets_at"); resets.Type == gjson.Number && resets.Int() <= now.Unix() {
+		return nil // the figure is from the previous window
 	}
-	return q
+	n := int(math.Floor(100 - min(max(used.Num, 0), 100)))
+	return &n
 }

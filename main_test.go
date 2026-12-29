@@ -63,7 +63,7 @@ func TestRenderSession(t *testing.T) {
 	t.Setenv("CLAUDE_SYSBAR_CACHE_DIR", t.TempDir())
 	t.Setenv("NO_COLOR", "1")
 	code, out, _ := callWith(strings.NewReader(`{"context_window":{"used_percentage":8}}`), "show")
-	if code != 0 || !strings.HasSuffix(out, " · ctx 92% left\n") || !strings.HasPrefix(out, "cpu ") {
+	if code != 0 || !strings.HasSuffix(out, " · ctx 92%\n") || !strings.HasPrefix(out, "cpu ") {
 		t.Errorf("code %d, out %q", code, out)
 	}
 	if code, out, _ := callWith(strings.NewReader("broken")); code != 0 || strings.Count(out, " · ") != 2 {

@@ -12,14 +12,14 @@ func TestParse(t *testing.T) {
 		"five_hour":{"used_percentage":23.5,"resets_at":1800008000},
 		"seven_day":{"used_percentage":41,"resets_at":1800273600}},
 		"context_window":{"used_percentage":8}}`), now)
-	if u.FiveHour == nil || u.FiveHour.Left != 76 || u.FiveHour.ResetsAt.Unix() != 1800008000 {
-		t.Errorf("five hour: %+v", u.FiveHour)
+	if u.FiveHour == nil || *u.FiveHour != 76 {
+		t.Errorf("five hour: %v", u.FiveHour)
 	}
-	if u.SevenDay == nil || u.SevenDay.Left != 59 {
-		t.Errorf("seven day: %+v", u.SevenDay)
+	if u.SevenDay == nil || *u.SevenDay != 59 {
+		t.Errorf("seven day: %v", u.SevenDay)
 	}
-	if u.Context == nil || u.Context.Left != 92 || !u.Context.ResetsAt.IsZero() {
-		t.Errorf("context: %+v", u.Context)
+	if u.Context == nil || *u.Context != 92 {
+		t.Errorf("context: %v", u.Context)
 	}
 }
 
@@ -46,7 +46,7 @@ func TestParseWithoutFiveHourLimit(t *testing.T) {
 func TestParseClamps(t *testing.T) {
 	for in, want := range map[string]int{"120": 0, "-5": 100, "99.6": 0, "100": 0, "0": 100} {
 		u := Parse([]byte(`{"context_window":{"used_percentage":`+in+`}}`), now)
-		if u.Context == nil || u.Context.Left != want {
+		if u.Context == nil || *u.Context != want {
 			t.Errorf("%s: got %+v, want %d", in, u.Context, want)
 		}
 	}
