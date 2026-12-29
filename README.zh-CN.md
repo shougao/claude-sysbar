@@ -4,7 +4,7 @@
 
 [![CI](https://github.com/shougao/claude-sysbar/actions/workflows/ci.yml/badge.svg)](https://github.com/shougao/claude-sysbar/actions/workflows/ci.yml) [![Release](https://img.shields.io/github/v/release/shougao/claude-sysbar)](https://github.com/shougao/claude-sysbar/releases) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-在 Claude Code 状态栏显示 CPU、内存、硬盘使用量和 Claude 剩余额度，支持 macOS、Linux 和 Windows。
+Claude Code 状态栏（statusline）工具：显示 CPU、内存、硬盘使用量，以及 5 小时和 7 天额度的剩余量，支持 macOS、Linux 和 Windows。
 
 ![显示 CPU、内存、硬盘使用量和 Claude 剩余额度的 Claude Code 状态栏](docs/assets/status-line.svg)
 
@@ -103,6 +103,14 @@ Remove-Item ~/.claude/bin/claude-sysbar.exe
 claude-sysbar uninstall
 brew uninstall claude-sysbar
 ```
+
+## 同类工具
+
+claude-sysbar 把系统使用量和 Claude 剩余额度放在一行，不需要配置。以下情况更适合用其他工具：
+
+- [ccstatusline](https://github.com/sirmalloc/ccstatusline)：需要主题、自定义布局、模型和 git 信息。
+- [Claude HUD](https://github.com/jarrodwatts/claude-hud)：以插件形式提供，还能显示正在运行的工具、agent 和待办进度。
+- [understatus](https://github.com/ictechgy/understatus)：显示系统使用量，并提供主题、电池和网络信息，仅支持 macOS。
 
 ## 常见问题
 

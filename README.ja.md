@@ -4,7 +4,7 @@
 
 [![CI](https://github.com/shougao/claude-sysbar/actions/workflows/ci.yml/badge.svg)](https://github.com/shougao/claude-sysbar/actions/workflows/ci.yml) [![Release](https://img.shields.io/github/v/release/shougao/claude-sysbar)](https://github.com/shougao/claude-sysbar/releases) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-Claude Code のステータスラインに CPU・メモリ・ディスクの使用量と Claude の残り利用枠を表示します。macOS、Linux、Windows に対応しています。
+Claude Code のステータスライン（statusline）ツールです。CPU・メモリ・ディスクの使用量と、5 時間制限・7 日間制限の残量を表示します。macOS、Linux、Windows に対応しています。
 
 ![CPU・メモリ・ディスクの使用量と Claude の残り利用枠を表示する Claude Code のステータスライン](docs/assets/status-line.svg)
 
@@ -103,6 +103,14 @@ Remove-Item ~/.claude/bin/claude-sysbar.exe
 claude-sysbar uninstall
 brew uninstall claude-sysbar
 ```
+
+## 類似ツール
+
+claude-sysbar は、システムの使用量と Claude の残り利用枠を 1 行に表示し、設定は不要です。目的によっては、次のツールのほうが適しています。
+
+- [ccstatusline](https://github.com/sirmalloc/ccstatusline): テーマ、レイアウトの変更、モデルや git の情報が必要な場合。
+- [Claude HUD](https://github.com/jarrodwatts/claude-hud): 実行中のツール、エージェント、ToDo の進捗も表示するプラグインです。
+- [understatus](https://github.com/ictechgy/understatus): システムの使用量に加えて、テーマ、バッテリー、ネットワークに対応しています。macOS 専用です。
 
 ## トラブルシューティング
 

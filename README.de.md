@@ -4,7 +4,7 @@
 
 [![CI](https://github.com/shougao/claude-sysbar/actions/workflows/ci.yml/badge.svg)](https://github.com/shougao/claude-sysbar/actions/workflows/ci.yml) [![Release](https://img.shields.io/github/v/release/shougao/claude-sysbar)](https://github.com/shougao/claude-sysbar/releases) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-CPU-, Speicher- und Festplattenauslastung sowie verbleibende Claude-Limits in der Statuszeile von Claude Code, unter macOS, Linux und Windows.
+Statuszeile (statusline) für Claude Code: CPU, Speicher, Festplatte und verbleibende 5-Stunden- und 7-Tage-Limits, unter macOS, Linux und Windows.
 
 ![Statuszeile von Claude Code mit CPU-, Speicher- und Festplattenauslastung sowie verbleibenden Claude-Limits](docs/assets/status-line.svg)
 
@@ -103,6 +103,14 @@ Remove-Item ~/.claude/bin/claude-sysbar.exe
 claude-sysbar uninstall
 brew uninstall claude-sysbar
 ```
+
+## Alternativen
+
+claude-sysbar zeigt Systemauslastung und verbleibende Claude-Limits in einer Zeile, ganz ohne Konfiguration. Je nach Bedarf passt ein anderes Werkzeug besser:
+
+- [ccstatusline](https://github.com/sirmalloc/ccstatusline): Themes, eigene Layouts sowie Modell- und Git-Informationen.
+- [Claude HUD](https://github.com/jarrodwatts/claude-hud): ein Plugin, das auch laufende Tools, Agenten und den Fortschritt der Aufgaben anzeigt.
+- [understatus](https://github.com/ictechgy/understatus): Systemauslastung mit Themes, Akku und Netzwerk, nur für macOS.
 
 ## Fehlerbehebung
 

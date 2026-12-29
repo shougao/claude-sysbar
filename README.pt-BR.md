@@ -4,7 +4,7 @@
 
 [![CI](https://github.com/shougao/claude-sysbar/actions/workflows/ci.yml/badge.svg)](https://github.com/shougao/claude-sysbar/actions/workflows/ci.yml) [![Release](https://img.shields.io/github/v/release/shougao/claude-sysbar)](https://github.com/shougao/claude-sysbar/releases) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-Uso de CPU, memória e disco e limites restantes do Claude na linha de status do Claude Code, no macOS, Linux e Windows.
+Linha de status (statusline) para o Claude Code: CPU, memória, disco e o que resta dos limites de 5 horas e 7 dias, no macOS, Linux e Windows.
 
 ![Linha de status do Claude Code mostrando o uso de CPU, memória e disco e os limites restantes do Claude](docs/assets/status-line.svg)
 
@@ -103,6 +103,14 @@ Remove-Item ~/.claude/bin/claude-sysbar.exe
 claude-sysbar uninstall
 brew uninstall claude-sysbar
 ```
+
+## Alternativas
+
+O claude-sysbar mostra o uso do sistema e os limites restantes do Claude em uma única linha, sem nada para configurar. Outra ferramenta pode atender você melhor:
+
+- [ccstatusline](https://github.com/sirmalloc/ccstatusline): temas, layouts personalizados e informações de modelo e git.
+- [Claude HUD](https://github.com/jarrodwatts/claude-hud): um plugin que também mostra ferramentas em execução, agentes e o progresso das tarefas.
+- [understatus](https://github.com/ictechgy/understatus): uso do sistema com temas, bateria e rede, somente no macOS.
 
 ## Solução de problemas
 

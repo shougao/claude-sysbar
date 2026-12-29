@@ -4,7 +4,7 @@
 
 [![CI](https://github.com/shougao/claude-sysbar/actions/workflows/ci.yml/badge.svg)](https://github.com/shougao/claude-sysbar/actions/workflows/ci.yml) [![Release](https://img.shields.io/github/v/release/shougao/claude-sysbar)](https://github.com/shougao/claude-sysbar/releases) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-Claude Code 상태 표시줄에 CPU, 메모리, 디스크 사용량과 Claude의 남은 한도를 표시합니다. macOS, Linux, Windows를 지원합니다.
+Claude Code 상태 표시줄(statusline) 도구입니다. CPU, 메모리, 디스크 사용량과 5시간 및 7일 한도의 남은 양을 표시합니다. macOS, Linux, Windows를 지원합니다.
 
 ![CPU, 메모리, 디스크 사용량과 Claude의 남은 한도를 표시하는 Claude Code 상태 표시줄](docs/assets/status-line.svg)
 
@@ -103,6 +103,14 @@ Remove-Item ~/.claude/bin/claude-sysbar.exe
 claude-sysbar uninstall
 brew uninstall claude-sysbar
 ```
+
+## 비슷한 도구
+
+claude-sysbar는 시스템 사용량과 Claude의 남은 한도를 한 줄에 표시하며, 따로 설정할 필요가 없습니다. 용도에 따라 다음 도구가 더 적합할 수 있습니다.
+
+- [ccstatusline](https://github.com/sirmalloc/ccstatusline): 테마, 사용자 지정 레이아웃, 모델 및 git 정보가 필요한 경우.
+- [Claude HUD](https://github.com/jarrodwatts/claude-hud): 실행 중인 도구, 에이전트, 할 일 진행 상황도 표시하는 플러그인입니다.
+- [understatus](https://github.com/ictechgy/understatus): 시스템 사용량과 함께 테마, 배터리, 네트워크 정보를 제공하며 macOS만 지원합니다.
 
 ## 문제 해결
 
